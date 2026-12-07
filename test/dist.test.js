@@ -57,6 +57,7 @@ describe('dist', () => {
 			'twitch-banner.png',
 			'twitch-player-banner.png',
 			'stream-holding.html',
+			'stream-soundtest.html',
 			'stream-logo.png',
 			'stream-logo-clear.png',
 			'tokens.css'
@@ -65,12 +66,14 @@ describe('dist', () => {
 		}
 	});
 
-	it('fills in every placeholder in the holding screen', () => {
-		const html = built.get('stream-holding.html').toString();
-		assert.doesNotMatch(html, /\{\{/);
-		assert.match(html, /base64,d09G/); // a woff2 file starts "wOF2"
-		assert.match(html, /<div class="wordmark"><svg /);
-	});
+	for (const page of ['stream-holding.html', 'stream-soundtest.html']) {
+		it(`fills in every placeholder in ${page}`, () => {
+			const html = built.get(page).toString();
+			assert.doesNotMatch(html, /\{\{/);
+			assert.match(html, /base64,d09G/); // a woff2 file starts "wOF2"
+			assert.match(html, /<div class="wordmark"><svg /);
+		});
+	}
 
 	it('declares only web fonts it ships', () => {
 		const css = built.get('fonts.css').toString();

@@ -30,6 +30,7 @@ export const FONT_FILES = {
 };
 export const DIST_DIR = 'dist';
 export const HOLDING_TEMPLATE = 'src/holding.html';
+export const SOUNDTEST_TEMPLATE = 'src/soundtest.html';
 const WEB_FONTS_DIR = 'fonts/web';
 
 // The web fonts dist/fonts.css declares, with the weights each page can use.
@@ -41,6 +42,7 @@ export function readSources(root) {
 	return {
 		tokensJSON: readFileSync(join(root, TOKENS_FILE), 'utf8'),
 		holdingTemplate: readFileSync(join(root, HOLDING_TEMPLATE), 'utf8'),
+		soundtestTemplate: readFileSync(join(root, SOUNDTEST_TEMPLATE), 'utf8'),
 		fontData: Object.fromEntries(
 			Object.entries(FONT_FILES).map(([key, file]) => [key, readFileSync(join(root, file))])
 		),
@@ -49,7 +51,7 @@ export function readSources(root) {
 }
 
 /** Renders every asset. Returns a Map of path under dist/ to Buffer. */
-export function build({ tokensJSON, holdingTemplate, fontData, webFonts }) {
+export function build({ tokensJSON, holdingTemplate, soundtestTemplate, fontData, webFonts }) {
 	const tokens = parseTokens(tokensJSON);
 	const c = coloursFrom(tokens.logo);
 	const fonts = Object.fromEntries(
@@ -114,9 +116,14 @@ export function build({ tokensJSON, holdingTemplate, fontData, webFonts }) {
 		ico(files.get('favicon-16.png'), files.get('favicon-32.png'), favicon48)
 	);
 
+	const wordmarkSVG = svg(scenes.wordmarkOnDark);
 	files.set(
 		'stream-holding.html',
-		Buffer.from(holdingPage(holdingTemplate, c, svg(scenes.wordmarkOnDark), webFonts))
+		Buffer.from(streamPage(HOLDING_TEMPLATE, holdingTemplate, c, wordmarkSVG, webFonts))
+	);
+	files.set(
+		'stream-soundtest.html',
+		Buffer.from(streamPage(SOUNDTEST_TEMPLATE, soundtestTemplate, c, wordmarkSVG, webFonts))
 	);
 
 	files.set('fonts.css', Buffer.from(fontsCSS()));
@@ -126,19 +133,23 @@ export function build({ tokensJSON, holdingTemplate, fontData, webFonts }) {
 	return files;
 }
 
-// The animated starting soon and be right back screens, an OBS Browser Source. It has to work as a
-// lone file, so the font and the wordmark go inside it.
-function holdingPage(template, c, wordmarkSVG, webFonts) {
+// Fills in an OBS Browser Source page: the holding screens or the sound test intro. Each has to work
+// as a lone file, so the fonts and the wordmark go inside it.
+function streamPage(path, template, c, wordmarkSVG, webFonts) {
+	const font = (weight) => webFonts.get(`sora-latin-${weight}.woff2`).toString('base64');
 	const values = {
-		FONT: webFonts.get('sora-latin-300.woff2').toString('base64'),
+		FONT: font(300),
+		FONT_300: font(300),
+		FONT_400: font(400),
 		WORDMARK: wordmarkSVG.trim().replace(/ width="[^"]*" height="[^"]*"/, ''), // the page sizes it
 		NAVY: c.navy,
 		WHITE: c.white,
-		AMBER: c.amber
+		AMBER: c.amber,
+		MIST: c.mist
 	};
 	return template.replace(/\{\{(\w+)\}\}/g, (_, key) => {
 		if (values[key] === undefined) {
-			throw new Error(`${HOLDING_TEMPLATE}: unknown placeholder {{${key}}}`);
+			throw new Error(`${path}: unknown placeholder {{${key}}}`);
 		}
 		return values[key];
 	});

@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>Rogue Keyboards sound test intro</title>
+		<!-- Generated from src/soundtest.html by `mise run gen`. Do not edit. -->
+		<!--
+  OBS Browser Source, 1920x1080: the intro in front of a keyboard sound test. Two cards, then it holds:
+    1. the wordmark, with "sound test" typed under it
+    2. the build: its name and a row for each part
+  Everything comes from soundtest/build.json, read fresh each time the page starts. It isn't committed; copy
+  soundtest/build.example.json to it to start.
+    build                   the build's name, the big line on card 2
+    case, pcb, plate, mount, switches, springs, lube, stabilizers, keycaps, mods
+                            a row each, in that order, under the name; missing or empty ones are left out
+    next_scene              the OBS scene to switch to once card 2 is done, e.g. "Keyboard Overhead". It needs
+                            the source's Page permissions at "Advanced access to OBS". Without it, card 2 stays.
+    title                   replaces "sound test"
+    intro_seconds, details_seconds   how long each card stays up, 5 each if left out
+  Load it in OBS with "Local file" ticked: OBS then serves the page, which lets it read the JSON next door.
+  A browser opening the file straight from disk won't let it; serve the repo (npx serve) to preview.
+  In OBS tick "Refresh browser when scene becomes active", so it starts over each time you switch to it.
+-->
+		<style>
+			@font-face { font-family: 'Sora'; font-weight: 300; src: url(data:font/woff2;base64,{{FONT_300}}) format('woff2'); }
+			@font-face { font-family: 'Sora'; font-weight: 400; src: url(data:font/woff2;base64,{{FONT_400}}) format('woff2'); }
+			:root { --navy: {{NAVY}}; --white: {{WHITE}}; --amber: {{AMBER}}; --mist: {{MIST}}; }
+			html, body { margin: 0; height: 100%; background: var(--navy); overflow: hidden; }
+			/* Laid out at 1920x1080 and scaled to fit, so a browser preview matches OBS. */
+			.stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px;
+			  transform: translate(-50%, -50%) scale(var(--fit, 1)); font-family: 'Sora', sans-serif; }
+			.card { position: absolute; inset: 0; opacity: 0; transition: opacity 0.6s ease; }
+			.card.on { opacity: 1; }
+
+			/* Card 1: the wordmark, with the title typed under it. */
+			.intro .wordmark { position: absolute; left: 50%; top: 300px; width: 760px;
+			  transform: translate(-50%, 24px); opacity: 0; transition: transform 1s cubic-bezier(.2, .7, .2, 1), opacity 1s ease; }
+			.intro.on .wordmark { transform: translate(-50%, 0); opacity: 1; }
+			.wordmark svg { display: block; width: 100%; height: auto; }
+			.intro .line { position: absolute; top: 720px; left: 0; font: 300 76px/1 'Sora', sans-serif;
+			  letter-spacing: -0.5px; color: var(--mist); white-space: pre; }
+			/* The terminal block from the holding screens: a whole character cell, see src/holding.html. */
+			.cursor { display: inline-block; width: 0.5em; height: 0.997em; margin-left: 0.08em; vertical-align: -0.227em;
+			  background: var(--amber); visibility: hidden; }
+			.cursor.shown { visibility: visible; }
+			.cursor.blink { animation: blink 1.06s steps(1) infinite; }
+			@keyframes blink { 50% { opacity: 0; } }
+
+			/* Card 2: the build. */
+			/* The right margin keeps the rows clear of the small wordmark in the bottom-right corner. */
+			.details .block { position: absolute; left: 200px; right: 480px; top: 50%; transform: translateY(-50%) scale(var(--shrink, 1));
+			  transform-origin: left center; }
+			.eyebrow { font: 300 36px/1 'Sora', sans-serif; color: var(--mist); letter-spacing: 1px; }
+			.eyebrow::before { content: ''; display: inline-block; width: 14px; height: 14px; margin-right: 20px; border-radius: 50%;
+			  background: var(--amber); vertical-align: 0.12em; }
+			.build { margin: 28px 0 0; font: 400 120px/1.05 'Sora', sans-serif; letter-spacing: -2px; color: var(--white); }
+			.rule { width: 120px; height: 4px; margin: 48px 0 52px; background: var(--amber); transform-origin: left;
+			  transform: scaleX(0); transition: transform 0.7s cubic-bezier(.2, .7, .2, 1) 0.3s; }
+			.details.on .rule { transform: scaleX(1); }
+			.rows { display: grid; grid-template-columns: 260px 1fr; column-gap: 40px; row-gap: 26px; margin: 0; }
+			.rows dt, .rows dd { margin: 0; opacity: 0; transform: translateY(12px);
+			  transition: opacity 0.5s ease, transform 0.5s cubic-bezier(.2, .7, .2, 1); transition-delay: var(--delay); }
+			.details.on .rows dt, .details.on .rows dd { opacity: 1; transform: none; }
+			.rows dt { font: 300 34px/52px 'Sora', sans-serif; color: var(--mist); }
+			.rows dd { font: 300 48px/52px 'Sora', sans-serif; color: var(--white); }
+			.details .wordmark { position: absolute; right: 120px; bottom: 88px; width: 260px; }
+		</style>
+	</head>
+	<body>
+		<div class="stage">
+			<section class="card intro">
+				<div class="wordmark">{{WORDMARK}}</div>
+				<div class="line"><span class="typed"></span><span class="cursor"></span></div>
+			</section>
+			<section class="card details">
+				<div class="block">
+					<div class="eyebrow"></div>
+					<h1 class="build"></h1>
+					<div class="rule"></div>
+					<dl class="rows"></dl>
+				</div>
+				<div class="wordmark">{{WORDMARK}}</div>
+			</section>
+		</div>
+		<script>
+			const ROWS = [
+				'case',
+				'pcb',
+				'plate',
+				'mount',
+				'switches',
+				'springs',
+				'lube',
+				'stabilizers',
+				'keycaps',
+				'mods'
+			];
+			const text = (v) =>
+				typeof v === 'string' ? v.trim() : typeof v === 'number' ? String(v) : '';
+			const seconds = (v) => (Number(v) > 0 ? Number(v) * 1000 : 5000);
+
+			// Read fresh every time, so an edit shows the next time the scene comes up. Without the file, or
+			// with a mistake in it, card 2 just shows the title.
+			async function load() {
+				try {
+					const res = await fetch('../soundtest/build.json', { cache: 'no-store' });
+					return await res.json();
+				} catch (err) {
+					console.error('soundtest/build.json:', err);
+					return {};
+				}
+			}
+
+			const stage = document.querySelector('.stage');
+			const intro = document.querySelector('.intro');
+			const details = document.querySelector('.details');
+			const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+			function fit() {
+				stage.style.setProperty('--fit', Math.min(innerWidth / 1920, innerHeight / 1080));
+			}
+			addEventListener('resize', fit);
+			fit();
+
+			// Card 2's text goes in before anything plays, so it's laid out before it shows.
+			function fill(build, title) {
+				const rows = ROWS.map((key) => [key, text(build[key])]).filter(([, value]) => value);
+				document.querySelector('.eyebrow').textContent = title;
+				document.querySelector('.build').textContent = text(build.build);
+				const dl = document.querySelector('.rows');
+				rows.forEach(([label, value], i) => {
+					const delay = `${0.5 + i * 0.12}s`;
+					const dt = document.createElement('dt');
+					const dd = document.createElement('dd');
+					dt.textContent = label;
+					dd.textContent = value;
+					dt.style.setProperty('--delay', delay);
+					dd.style.setProperty('--delay', delay);
+					dl.append(dt, dd);
+				});
+			}
+			// A long build shrinks to fit between the top and bottom margins rather than running off the card.
+			function shrink() {
+				const block = document.querySelector('.details .block');
+				block.style.setProperty('--shrink', Math.min(1, 860 / block.offsetHeight));
+			}
+
+			// The wordmark's o spins once like a coin, as on the holding screens; see src/holding.html.
+			const svg = intro.querySelector('.wordmark svg');
+			const spin = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+			const o = svg.querySelectorAll('path')[1];
+			const dots = [...svg.querySelectorAll('circle')];
+			svg.insertBefore(spin, o);
+			spin.append(o, ...dots);
+			const xs = dots.map((d) => Number(d.getAttribute('cx')));
+			const AXIS = (Math.min(...xs) + Math.max(...xs)) / 2;
+			const SPIN_MS = 1400;
+			const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+			function spinO() {
+				const start = performance.now();
+				(function frame(now) {
+					const t = Math.min((now - start) / SPIN_MS, 1);
+					const sx = Math.cos(ease(t) * 2 * Math.PI);
+					spin.setAttribute(
+						'transform',
+						`translate(${AXIS} 0) scale(${sx} 1) translate(${-AXIS} 0)`
+					);
+					if (t < 1) requestAnimationFrame(frame);
+					else spin.removeAttribute('transform');
+				})(start);
+			}
+
+			async function play() {
+				const [build] = await Promise.all([load(), document.fonts.ready]);
+				const TITLE = text(build.title) || 'sound test';
+				const INTRO = seconds(build.intro_seconds);
+				const DETAILS = seconds(build.details_seconds);
+				const NEXT = text(build.next_scene);
+				fill(build, TITLE);
+				shrink();
+				const start = performance.now();
+
+				// Card 1: the wordmark rises in, then the title types out under it.
+				const line = intro.querySelector('.line');
+				const typed = intro.querySelector('.typed');
+				const cursor = intro.querySelector('.cursor');
+				typed.textContent = TITLE;
+				line.style.left = (1920 - line.offsetWidth) / 2 + 'px'; // centred on the finished words
+				typed.textContent = '';
+				intro.classList.add('on');
+				await wait(1100);
+				cursor.classList.add('shown');
+				for (const ch of TITLE) {
+					typed.textContent += ch;
+					await wait(ch === ' ' ? 160 : 60 + Math.random() * 70);
+				}
+				cursor.classList.add('blink');
+				setTimeout(spinO, 500);
+
+				// Card 2, once card 1's seconds are up.
+				await wait(Math.max(0, INTRO - 600 - (performance.now() - start)));
+				intro.classList.remove('on');
+				await wait(600);
+				details.classList.add('on');
+
+				// Hand over to the sound test itself, if OBS lets the page switch scenes.
+				if (!NEXT) return;
+				await wait(DETAILS);
+				window.obsstudio?.setCurrentScene(NEXT);
+			}
+			play();
+		</script>
+	</body>
+</html>

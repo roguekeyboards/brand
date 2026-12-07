@@ -4,7 +4,7 @@ The Twitch stream's StreamElements widgets, plus notes on the cameras, lights an
 
 - [`streamelements/`](streamelements/README.md): the branded chat and alert widgets.
 - [`obs/noise-suppression-toggle.lua`](obs/noise-suppression-toggle.lua): an OBS script that adds a hotkey to turn the mic's noise suppression on and off, for keyboard sound tests. Install steps are at the top of the file.
-- The holding screens (starting soon, be right back) and the stream logo are generated with the rest of the brand: [`dist/stream-holding.html`](../dist/stream-holding.html) and `dist/stream-logo*.svg`.
+- The holding screens (starting soon, be right back), the sound test intro and the stream logo are generated with the rest of the brand: [`dist/stream-holding.html`](../dist/stream-holding.html), [`dist/stream-soundtest.html`](../dist/stream-soundtest.html) and `dist/stream-logo*.svg`.
 
 ## Gear
 
@@ -33,7 +33,9 @@ The Twitch stream's StreamElements widgets, plus notes on the cameras, lights an
 - 1920×1080 in OBS (Properties → Preset), plugged into a USB port on the Mac itself. Not 4K; see Lessons learned.
 - Manual focus, exposure 250, saturation lowered a little to match the a6700.
 
-**OBS scenes:** Keyboard-Face, Face Center Large, Keyboard Overhead, Over Shoulder, Starting Soon, BRB.
+**OBS scenes:** Keyboard-Face, Face Center Large, Keyboard Overhead, Over Shoulder, Starting Soon, BRB, Sound Test Intro.
+
+- **Sound Test Intro** is one browser source: `dist/stream-soundtest.html` with "Local file" ticked, "Refresh browser when scene becomes active" ticked, and Page permissions at "Advanced access to OBS". What it shows comes from `soundtest/build.json`, which isn't committed: copy [`soundtest/build.example.json`](../soundtest/build.example.json) to it once, then edit it before each recording. Empty or missing fields are left out. It plays its two 5-second cards and switches to `next_scene` by itself, so pick Sound Test Intro, start recording, and the intro is already in front of the sound test, with no splicing.
 
 - Every camera scene has a Paste (Reference) copy of the a6700 source, so OBS never lets go of the camera and it doesn't power down.
 - The StreamElements overlay is one browser source, "Overlay", in every camera scene.
