@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>Alerts preview</title>
+		<!-- Local preview only: loads the widget's own files and sends it test events, as StreamElements would.
+		     ?only=follow|sub|resub|gift|bulk|cheer|tip|raid shows just that one. -->
+		<link rel="stylesheet" href="../../../dist/fonts.css" />
+		<link rel="stylesheet" href="../alerts/widget.css" />
+	</head>
+	<body>
+		<div id="stage" class="stage"></div>
+		<script src="../alerts/widget.js"></script>
+		<script>
+			const send = (listener, event) =>
+				window.dispatchEvent(new CustomEvent('onEventReceived', { detail: { listener, event } }));
+			window.dispatchEvent(
+				new CustomEvent('onWidgetLoad', { detail: { fieldData: { duration: 5 } } })
+			);
+			const events = {
+				follow: ['follower-latest', { name: 'ThockHunter' }],
+				sub: [
+					'subscriber-latest',
+					{ name: 'keycap_kat', amount: 1, tier: '1000', message: 'love the stream!' }
+				],
+				resub: [
+					'subscriber-latest',
+					{ name: 'SpacebarEnjoyer', amount: 14, tier: '2000', message: 'still here for the thock' }
+				],
+				gift: [
+					'subscriber-latest',
+					{ name: 'lurkmaster3000', amount: 1, gifted: true, sender: 'keycap_kat', tier: '1000' }
+				],
+				bulk: [
+					'subscriber-latest',
+					{ name: 'keycap_kat', sender: 'keycap_kat', amount: 5, bulkGifted: true }
+				],
+				cheer: [
+					'cheer-latest',
+					{ name: 'ThockHunter', amount: 500, message: 'Cheer500 lube those stabs' }
+				],
+				tip: [
+					'tip-latest',
+					{ name: 'Deskmat Dan', amount: 10, message: 'for the next keycap set' }
+				],
+				raid: ['raid-latest', { name: 'OtherKeebStreamer', amount: 42 }]
+			};
+			const only = new URLSearchParams(location.search).get('only');
+			for (const [key, [listener, event]] of Object.entries(events))
+				if (!only || only === key) send(listener, event);
+		</script>
+	</body>
+</html>

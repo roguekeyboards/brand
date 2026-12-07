@@ -1,0 +1,51 @@
+{
+	"maxMessages": {
+		"type": "number",
+		"label": "Most messages shown",
+		"value": 8,
+		"min": 1,
+		"max": 30
+	},
+	"hideAfter": {
+		"type": "number",
+		"label": "Hide each message after (seconds, 0 = never)",
+		"value": 0,
+		"min": 0,
+		"max": 600
+	},
+	"fontSize": {
+		"type": "number",
+		"label": "Text size (px)",
+		"value": 24,
+		"min": 12,
+		"max": 60
+	},
+	"cardOpacity": {
+		"type": "slider",
+		"label": "Card opacity (%)",
+		"value": 88,
+		"min": 0,
+		"max": 100,
+		"step": 1
+	},
+	"hideCommands": {
+		"type": "checkbox",
+		"label": "Hide !commands",
+		"value": true
+	},
+	"ignoredUsers": {
+		"type": "text",
+		"label": "Hide these users (comma separated)",
+		"value": "streamelements,nightbot"
+	},
+	"showBadges": {
+		"type": "checkbox",
+		"label": "Show badges",
+		"value": true
+	},
+	"twitchNameColors": {
+		"type": "checkbox",
+		"label": "Use viewers' Twitch name colours instead of amber",
+		"value": false
+	}
+}

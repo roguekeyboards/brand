@@ -6,6 +6,7 @@ Rogue Keyboards' logo, icons and design tokens, in one place so every site, app 
 - **Generated:** everything in `dist/`, by `mise run gen`. Never edit `dist/` by hand.
 - **npm:** `@roguekeyboards/brand` on GitHub Packages, published when a release is.
 - **Brand sheet:** [`docs/brand-sheet.pdf`](docs/brand-sheet.pdf), a one-page overview to share.
+- **Twitch:** [`twitch/`](twitch/README.md), the StreamElements chat and alert widgets and notes on the stream's cameras, lights and OBS setup. It isn't generated or published.
 
 ## The logo
 

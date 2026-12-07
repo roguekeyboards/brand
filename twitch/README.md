@@ -1,0 +1,52 @@
+# Rogue Keyboards Twitch setup
+
+The Twitch stream's StreamElements widgets, plus notes on the cameras, lights and OBS settings, so the setup can be rebuilt after a reset. Nothing here is generated or published with the package.
+
+- [`streamelements/`](streamelements/README.md): the branded chat and alert widgets.
+- [`obs/noise-suppression-toggle.lua`](obs/noise-suppression-toggle.lua): an OBS script that adds a hotkey to turn the mic's noise suppression on and off, for keyboard sound tests. Install steps are at the top of the file.
+- The holding screens (starting soon, be right back) and the stream logo are generated with the rest of the brand: [`dist/stream-holding.html`](../dist/stream-holding.html) and `dist/stream-logo*.svg`.
+
+## Gear
+
+| What             | Model                                                      | Notes                                                                                       |
+| ---------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Keyboard camera  | Sony a6700 with a Sigma 18-50mm f/2.8 DC DN                | Used for the Over Shoulder shot. Streams over USB through a 5m fiber USB-C cable.           |
+| Camera power     | SmallRig NP-FZ100 dummy battery                            | Plugged into the power strip at the tripod's base.                                          |
+| Memory card      | Lexar 1800x Gold 128GB V60                                 | Checked with `f3` as genuine.                                                               |
+| Tripod           | Vanguard Alta Pro 2+ 263AB G2 with BH-60 head              |                                                                                             |
+| Face camera      | Logitech Brio ("Face Brio")                                |                                                                                             |
+| Overhead camera  | Logitech Brio ("Keyboard Brio")                            |                                                                                             |
+| Lights           | 2× Elgato Key Light Air MK.2, on SmallRig 12.9" magic arms | Face light: off to one side, not centered above the monitor. Keyboard light: on the tripod. |
+| Extra desk light | BenQ ScreenBar Halo                                        |                                                                                             |
+
+## Settings that matter
+
+**Color:** everything is at 5000K: both Key Lights, the Halo, both Brios and the a6700. The a6700 uses Creative Look ST.
+
+**Face Brio** (set in OpenLogi, Streaming preset):
+
+- Auto exposure, auto white balance and backlight compensation off.
+- Contrast, saturation and sharpness at 128. Exposure about 850.
+
+**Keyboard Brio** (set in OpenLogi, Streaming preset):
+
+- 1920×1080 in OBS (Properties → Preset), plugged into a USB port on the Mac itself. Not 4K; see Lessons learned.
+- Manual focus, exposure 250, saturation lowered a little to match the a6700.
+
+**OBS scenes:** Keyboard-Face, Face Center Large, Keyboard Overhead, Over Shoulder, Starting Soon, BRB.
+
+- Every camera scene has a Paste (Reference) copy of the a6700 source, so OBS never lets go of the camera and it doesn't power down.
+- The StreamElements overlay is one browser source, "Overlay", in every camera scene.
+
+**Mic:** one source, "Mic" (the AT3250 through the Scarlett Solo), set to Mono with audio monitoring off. It has a Noise Suppression filter (RNNoise), which a macropad key turns off for sound tests through the script above.
+
+**Mac:** "Prevent automatic sleeping on power adapter when the display is off" is on.
+
+## Lessons learned
+
+- **Forehead shine:** a light centered above the camera reflects straight into the lens. Move it 30–45° to one side.
+- **Purple background:** the purple wall behind the monitors bounces purple light onto the grey walls. Keep the lights from washing that wall.
+- **Don't run a Brio at 4K:** macOS decodes the Brio's 4K feed on one CPU core, in its `VTDecoderXPCService` process, and it can't keep up. First the picture lags a few seconds, then everything drops to 1–2 fps. Restarting OBS doesn't fix it; unplugging the Brio does. Keep it at 1080p, and frame the shot with the camera, not an OBS crop, so it stays sharp.
+- **Don't monitor the mic through OBS:** OBS's monitoring device is the Scarlett, which the mic also comes in on. With Mic set to "Monitor and Output", OBS's audio stalls on the Scarlett and blocks video rendering, dropping everything to 1–2 fps with "Frames missed due to rendering lag" climbing. Keep Mic and Mic Raw on Monitor Off and use the Scarlett's Direct Monitor to hear yourself.
+- **Brio settings drifting:** turn off every Auto setting, or the camera keeps undoing your changes.
+- **Docker filled the disk:** Docker's virtual disk can grow to 1 TB. Keep its limit lower in Docker Desktop → Settings → Resources, and prune old images now and then.

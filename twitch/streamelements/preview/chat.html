@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>Chat preview</title>
+		<!-- Local preview only: loads the widget's own files and feeds it fake chat, as StreamElements would. -->
+		<link rel="stylesheet" href="../../../dist/fonts.css" />
+		<link rel="stylesheet" href="../chat/widget.css" />
+	</head>
+	<body>
+		<div id="chat" class="chat"></div>
+		<script src="../chat/widget.js"></script>
+		<script>
+			const badge = (fill) =>
+				`data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18"><rect width="18" height="18" rx="3" fill="${fill}"/></svg>`)}`;
+			const send = (listener, event) =>
+				window.dispatchEvent(new CustomEvent('onEventReceived', { detail: { listener, event } }));
+			const say = (displayName, text, extra = {}) =>
+				send('message', {
+					data: {
+						displayName,
+						nick: displayName.toLowerCase(),
+						text,
+						msgId: Math.random().toString(36),
+						userId: displayName,
+						emotes: [],
+						badges: [],
+						...extra
+					}
+				});
+
+			window.dispatchEvent(new CustomEvent('onWidgetLoad', { detail: { fieldData: {} } }));
+			const script = [
+				() => say('ThockHunter', 'those switches sound so creamy, what are they?'),
+				() => say('Nightbot', 'this should be hidden'),
+				() =>
+					say('jay_rogue', 'Tangerines, 62g, lubed with 205g0', {
+						badges: [{ type: 'broadcaster', url: badge('#e8a33d') }]
+					}),
+				() => say('keycap_kat', '!switches'),
+				() =>
+					say('keycap_kat', 'the purple deskmat goes so well with those caps', {
+						badges: [{ type: 'subscriber', url: badge('#7c4dff') }]
+					}),
+				() => say('lurkmaster3000', 'waves from the back of chat', { isAction: true }),
+				() =>
+					say(
+						'SpacebarEnjoyer',
+						'can you do a typing test after the stabs? I want to hear the spacebar rattle or not rattle at all'
+					)
+			];
+			script.forEach((fn, i) => setTimeout(fn, 300 + i * 450));
+		</script>
+	</body>
+</html>
