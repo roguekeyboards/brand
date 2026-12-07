@@ -78,7 +78,12 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 async function run() {
 	running = true;
 	while (queue.length) {
-		await show(queue.shift());
+		// One alert going wrong mustn't stop the queue, or every alert after it would be lost.
+		try {
+			await show(queue.shift());
+		} catch (err) {
+			console.error('alert failed:', err);
+		}
 		await wait(500);
 	}
 	running = false;
