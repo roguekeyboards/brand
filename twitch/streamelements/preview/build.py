@@ -1,5 +1,5 @@
 # Builds self-contained preview pages in preview/built/, with each widget's CSS, JS and the Sora fonts
-# inlined, so they open straight from disk. Run from this folder: python3 -I preview/build.py
+# inlined, so they open straight from disk. Run from twitch/streamelements: python3 -I preview/build.py
 import base64, pathlib, re
 
 root = pathlib.Path(__file__).resolve().parent.parent
