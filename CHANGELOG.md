@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0](https://github.com/roguekeyboards/brand/compare/v0.2.0...v0.3.0) (2026-12-07)
+
+
+### Features
+
+* add a branded sound test intro for OBS recordings ([#40](https://github.com/roguekeyboards/brand/issues/40)) ([f414db4](https://github.com/roguekeyboards/brand/commit/f414db49a8323cad634a29880683b23e83a60d55))
+* add Twitch StreamElements widgets and stream setup notes ([#38](https://github.com/roguekeyboards/brand/issues/38)) ([7815a2d](https://github.com/roguekeyboards/brand/commit/7815a2d22d76fd4637cced1dfa97b64d1c5839f9))
+
 ## [0.2.0](https://github.com/roguekeyboards/brand/compare/v0.1.1...v0.2.0) (2026-11-18)
 
 
