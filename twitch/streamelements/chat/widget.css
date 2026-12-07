@@ -1,0 +1,102 @@
+/* Rogue Keyboards chat box. Colours and font come from the brand repo's tokens.json. */
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500&display=swap');
+
+:root {
+	--navy: #121a2b;
+	--white: #f4f5f7;
+	--amber: #e8a33d;
+	--mist: #a9afbb;
+	--card-opacity: 0.88;
+	--font-size: 24px;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	margin: 0;
+	height: 100%;
+	overflow: hidden;
+	background: transparent;
+}
+
+/* Newest message at the bottom; older ones scroll off the top under a soft fade. */
+.chat {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	gap: 10px;
+	padding: 8px;
+	font:
+		300 var(--font-size) / 1.35 'Sora',
+		ui-sans-serif,
+		system-ui,
+		sans-serif;
+	color: var(--white);
+	-webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 12%);
+	mask-image: linear-gradient(to bottom, transparent 0, #000 12%);
+}
+
+.msg {
+	flex: none;
+	padding: 0.5em 0.7em 0.55em;
+	border-radius: 14px;
+	background: rgb(18 26 43 / var(--card-opacity));
+	overflow-wrap: anywhere;
+	animation: in 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.msg.out {
+	animation: out 400ms ease both;
+}
+
+@keyframes in {
+	from {
+		opacity: 0;
+		transform: translateY(12px);
+	}
+}
+
+@keyframes out {
+	to {
+		opacity: 0;
+		transform: translateY(-6px);
+	}
+}
+
+.meta {
+	display: flex;
+	align-items: center;
+	gap: 0.3em;
+	margin-bottom: 0.1em;
+	font-weight: 500;
+	font-size: 0.8em;
+	color: var(--amber);
+}
+
+.badge {
+	width: 1em;
+	height: 1em;
+	border-radius: 3px;
+}
+
+/* A message the broadcaster sends gets an amber edge, like the top dot of the mark. */
+.msg.broadcaster {
+	box-shadow: inset 3px 0 0 var(--amber);
+}
+
+.text .emote {
+	height: 1.4em;
+	vertical-align: -0.35em;
+	margin: 0 0.05em;
+}
+
+/* /me messages, set apart in italic mist. */
+.msg.action .text {
+	font-style: italic;
+	color: var(--mist);
+}

@@ -1,0 +1,50 @@
+{
+	"duration": {
+		"type": "number",
+		"label": "Seconds each alert stays up",
+		"value": 7,
+		"min": 3,
+		"max": 30
+	},
+	"scale": {
+		"type": "slider",
+		"label": "Size (%)",
+		"value": 100,
+		"min": 50,
+		"max": 150,
+		"step": 5
+	},
+	"alignH": {
+		"type": "dropdown",
+		"label": "Sideways in the box",
+		"value": "center",
+		"options": { "start": "Left", "center": "Centre", "end": "Right" }
+	},
+	"alignV": {
+		"type": "dropdown",
+		"label": "Up and down in the box",
+		"value": "center",
+		"options": { "start": "Top", "center": "Middle", "end": "Bottom" }
+	},
+	"showMessages": {
+		"type": "checkbox",
+		"label": "Show messages from subs, cheers and tips",
+		"value": true
+	},
+	"follows": { "type": "checkbox", "label": "Follows", "value": true },
+	"subs": { "type": "checkbox", "label": "Subs and gift subs", "value": true },
+	"cheers": { "type": "checkbox", "label": "Cheers", "value": true },
+	"minBits": {
+		"type": "number",
+		"label": "Fewest bits to alert for",
+		"value": 1,
+		"min": 1
+	},
+	"tips": { "type": "checkbox", "label": "Tips", "value": true },
+	"currency": {
+		"type": "text",
+		"label": "Currency symbol for tips",
+		"value": "$"
+	},
+	"raids": { "type": "checkbox", "label": "Raids", "value": true }
+}
