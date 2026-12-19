@@ -1,5 +1,5 @@
 // Draws the Twitch stream logo, to place over the live picture. The animated starting soon and be
-// right back screens are src/holding.html.
+// right back screens are stream/pages/holding.html.
 import { mark, onDark } from './logo.js';
 import { place, rect } from './scene.js';
 

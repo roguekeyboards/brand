@@ -11,7 +11,7 @@ export default defineConfig(
 	},
 	// The StreamElements widgets are plain browser scripts, pasted into StreamElements' editor.
 	{
-		files: ['twitch/**/*.js'],
+		files: ['stream/streamelements/**/*.js'],
 		languageOptions: { sourceType: 'script', globals: globals.browser }
 	}
 );

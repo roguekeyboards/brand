@@ -45,12 +45,12 @@ In the "Rogue Keyboards" overlay, set up 2026-11-29:
 
 ## Previewing locally
 
-Open `preview/built/chat.html` or `preview/built/alerts.html` in a browser. They feed the widgets fake chat and every alert type. After changing a widget, rebuild them with:
+Open `preview/built/chat.html` or `preview/built/alerts.html` in a browser. They feed the widgets fake chat and every alert type. They aren't committed. Build them, and rebuild after changing a widget, with:
 
 ```sh
-python3 -I preview/build.py
+mise run preview
 ```
 
 ## If the brand colours change
 
-The colours are typed into the `:root` block at the top of each `widget.css`, and in the mark SVG in `alerts/widget.js`. Update those to match `tokens.json`.
+The colours are typed into the `:root` block at the top of each `widget.css`, and in the mark SVG in `alerts/widget.js`. `mise run test` fails when they no longer match `tokens.json` and the mark; update them, then paste the changed files into StreamElements again.

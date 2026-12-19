@@ -1,5 +1,6 @@
-// Lists every file in dist/ and builds it from tokens.json and the vendored fonts. gen.js writes the
-// output; the tests check the committed dist/ still matches it.
+// Lists every generated file and builds it from tokens.json, the vendored fonts and the stream page
+// templates: the npm package in dist/, and the OBS pages in stream/dist/, which aren't published.
+// gen.js writes the output; the tests check what's committed still matches it.
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadFont } from './font.js';
@@ -29,8 +30,11 @@ export const FONT_FILES = {
 	extraLight: 'fonts/Sora-ExtraLight.ttf'
 };
 export const DIST_DIR = 'dist';
-export const HOLDING_TEMPLATE = 'src/holding.html';
-export const SOUNDTEST_TEMPLATE = 'src/soundtest.html';
+export const STREAM_DIST_DIR = 'stream/dist';
+/** The folders gen.js owns, each emptied and rewritten on every run. */
+export const OUTPUT_DIRS = [DIST_DIR, STREAM_DIST_DIR];
+export const HOLDING_TEMPLATE = 'stream/pages/holding.html';
+export const SOUNDTEST_TEMPLATE = 'stream/pages/soundtest.html';
 const WEB_FONTS_DIR = 'fonts/web';
 
 // The web fonts dist/fonts.css declares, with the weights each page can use.
@@ -50,7 +54,7 @@ export function readSources(root) {
 	};
 }
 
-/** Renders every asset. Returns a Map of path under dist/ to Buffer. */
+/** Renders every asset. Returns a Map of repo-relative path (under one of OUTPUT_DIRS) to Buffer. */
 export function build({ tokensJSON, holdingTemplate, soundtestTemplate, fontData, webFonts }) {
 	const tokens = parseTokens(tokensJSON);
 	const c = coloursFrom(tokens.logo);
@@ -116,21 +120,21 @@ export function build({ tokensJSON, holdingTemplate, soundtestTemplate, fontData
 		ico(files.get('favicon-16.png'), files.get('favicon-32.png'), favicon48)
 	);
 
-	const wordmarkSVG = svg(scenes.wordmarkOnDark);
-	files.set(
-		'stream-holding.html',
-		Buffer.from(streamPage(HOLDING_TEMPLATE, holdingTemplate, c, wordmarkSVG, webFonts))
-	);
-	files.set(
-		'stream-soundtest.html',
-		Buffer.from(streamPage(SOUNDTEST_TEMPLATE, soundtestTemplate, c, wordmarkSVG, webFonts))
-	);
-
 	files.set('fonts.css', Buffer.from(fontsCSS()));
 	for (const [name, data] of webFonts) {
 		files.set(`fonts/${name}`, data);
 	}
-	return files;
+
+	const wordmarkSVG = svg(scenes.wordmarkOnDark);
+	const pages = new Map([
+		['holding.html', streamPage(HOLDING_TEMPLATE, holdingTemplate, c, wordmarkSVG, webFonts)],
+		['soundtest.html', streamPage(SOUNDTEST_TEMPLATE, soundtestTemplate, c, wordmarkSVG, webFonts)]
+	]);
+
+	return new Map([
+		...[...files].map(([name, data]) => [`${DIST_DIR}/${name}`, data]),
+		...[...pages].map(([name, html]) => [`${STREAM_DIST_DIR}/${name}`, Buffer.from(html)])
+	]);
 }
 
 // Fills in an OBS Browser Source page: the holding screens or the sound test intro. Each has to work

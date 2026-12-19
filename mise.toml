@@ -22,9 +22,13 @@ description = "Check the package would publish"
 run = "npm pack --dry-run"
 
 [tasks.gen]
-description = "Regenerate dist/ from tokens.json and the designs in src/logo.js"
+description = "Regenerate dist/ and stream/dist/ from tokens.json, the designs in src/ and the pages in stream/pages/"
 run = "npm run gen"
 
+[tasks.preview]
+description = "Build the StreamElements widget previews into stream/streamelements/preview/built/"
+run = "node src/previews.js"
+
 [tasks.check-generated]
-description = "Fail if dist/'s SVG and CSS files don't match their sources"
+description = "Fail if dist/'s or stream/dist/'s text files don't match their sources"
 file = "scripts/check-generated.sh"
