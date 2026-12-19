@@ -1,5 +1,5 @@
 /* Rogue Keyboards alerts. Colours, font and motion follow the brand repo: tokens.json for colour, and
-   src/holding.html for the amber block cursor, the uneven typing and the coin spin of the mark. */
+   stream/pages/holding.html for the amber block cursor, the uneven typing and the coin spin of the mark. */
 @import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500&display=swap');
 
 :root {

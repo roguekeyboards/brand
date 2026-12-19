@@ -3,13 +3,13 @@
 	<head>
 		<meta charset="utf-8" />
 		<title>Rogue Keyboards sound test intro</title>
-		<!-- Generated from src/soundtest.html by `mise run gen`. Do not edit. -->
+		<!-- Generated from stream/pages/soundtest.html by `mise run gen`. Do not edit. -->
 		<!--
   OBS Browser Source, 1920x1080: the intro in front of a keyboard sound test. Two cards, then it holds:
     1. the wordmark, with "sound test" typed under it
     2. the build: its name and a row for each part
-  Everything comes from soundtest/build.json, read fresh each time the page starts. It isn't committed; copy
-  soundtest/build.example.json to it to start.
+  Everything comes from stream/soundtest/build.json, read fresh each time the page starts. It isn't committed; copy
+  stream/soundtest/build.example.json to it to start.
     build                   the build's name, the big line on card 2
     case, pcb, plate, mount, switches, springs, lube, stabilizers, keycaps, mods
                             a row each, in that order, under the name; missing or empty ones are left out
@@ -39,7 +39,7 @@
 			.wordmark svg { display: block; width: 100%; height: auto; }
 			.intro .line { position: absolute; top: 720px; left: 0; font: 300 76px/1 'Sora', sans-serif;
 			  letter-spacing: -0.5px; color: var(--mist); white-space: pre; }
-			/* The terminal block from the holding screens: a whole character cell, see src/holding.html. */
+			/* The terminal block from the holding screens: a whole character cell, see stream/pages/holding.html. */
 			.cursor { display: inline-block; width: 0.5em; height: 0.997em; margin-left: 0.08em; vertical-align: -0.227em;
 			  background: var(--amber); visibility: hidden; }
 			.cursor.shown { visibility: visible; }
@@ -145,7 +145,7 @@
 				block.style.setProperty('--shrink', Math.min(1, 860 / block.offsetHeight));
 			}
 
-			// The wordmark's o spins once like a coin, as on the holding screens; see src/holding.html.
+			// The wordmark's o spins once like a coin, as on the holding screens; see stream/pages/holding.html.
 			const svg = intro.querySelector('.wordmark svg');
 			const spin = document.createElementNS('http://www.w3.org/2000/svg', 'g');
 			const o = svg.querySelectorAll('path')[1];

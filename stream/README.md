@@ -1,10 +1,18 @@
-# Rogue Keyboards Twitch setup
+# Rogue Keyboards stream setup
 
-The Twitch stream's StreamElements widgets, plus notes on the cameras, lights and OBS settings, so the setup can be rebuilt after a reset. Nothing here is generated or published with the package.
+Everything for the Twitch stream: the OBS pages, the OBS script, the StreamElements widgets, and notes on the cameras, lights and OBS settings, so the setup can be rebuilt after a reset. None of it is published with the npm package.
 
 - [`streamelements/`](streamelements/README.md): the branded chat and alert widgets.
 - [`obs/noise-suppression-toggle.lua`](obs/noise-suppression-toggle.lua): an OBS script that adds a hotkey to turn the mic's noise suppression on and off, for keyboard sound tests. Install steps are at the top of the file.
-- The holding screens (starting soon, be right back), the sound test intro and the stream logo are generated with the rest of the brand: [`dist/stream-holding.html`](../dist/stream-holding.html), [`dist/stream-soundtest.html`](../dist/stream-soundtest.html) and `dist/stream-logo*.svg`.
+- [`pages/`](pages/): the OBS Browser Source pages. `mise run gen` fills in their fonts, colours and wordmark and writes them to [`dist/`](dist/), so each works as a lone file. Point OBS at `stream/dist/`, never `stream/pages/`.
+
+  | Page             | Use                                                                                                                                                                     |
+  | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `holding.html`   | Animated starting soon and be right back screens. `?screen=brb` picks be right back; see the comment at the top                                                         |
+  | `soundtest.html` | The intro in front of a keyboard sound test: the wordmark, then the build's parts from `soundtest/build.json`. Can switch OBS to the sound test scene itself; see below |
+
+- [`soundtest/`](soundtest/): `build.example.json`, the template for the sound test intro's `build.json`.
+- The stream logo (`stream-logo*.svg` and `.png`) is brand artwork, so it's in the package's [`dist/`](../dist/).
 
 ## Gear
 
@@ -35,7 +43,7 @@ The Twitch stream's StreamElements widgets, plus notes on the cameras, lights an
 
 **OBS scenes:** Keyboard-Face, Face Center Large, Keyboard Overhead, Over Shoulder, Starting Soon, BRB, Sound Test Intro.
 
-- **Sound Test Intro** is one browser source: `dist/stream-soundtest.html` with "Local file" ticked, "Refresh browser when scene becomes active" ticked, and Page permissions at "Advanced access to OBS". What it shows comes from `soundtest/build.json`, which isn't committed: copy [`soundtest/build.example.json`](../soundtest/build.example.json) to it once, then edit it before each recording. Empty or missing fields are left out. It plays its two 5-second cards and switches to `next_scene` by itself, so pick Sound Test Intro, start recording, and the intro is already in front of the sound test, with no splicing.
+- **Sound Test Intro** is one browser source: `stream/dist/soundtest.html` with "Local file" ticked, "Refresh browser when scene becomes active" ticked, and Page permissions at "Advanced access to OBS". What it shows comes from `soundtest/build.json`, which isn't committed: copy [`soundtest/build.example.json`](soundtest/build.example.json) to it once, then edit it before each recording. Empty or missing fields are left out. It plays its two 5-second cards and switches to `next_scene` by itself, so pick Sound Test Intro, start recording, and the intro is already in front of the sound test, with no splicing.
 
 - Every camera scene has a Paste (Reference) copy of the a6700 source, so OBS never lets go of the camera and it doesn't power down.
 - The StreamElements overlay is one browser source, "Overlay", in every camera scene.

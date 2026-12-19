@@ -1,11 +1,18 @@
-// Checks the committed dist/ still matches what its sources build, by pixel for the images. PNG and
-// ICO bytes can vary with the zlib doing the compressing, so check-generated only compares the SVG
-// and CSS files byte for byte.
+// Checks the committed dist/ and stream/dist/ still match what their sources build, by pixel for the
+// images. PNG and ICO bytes can vary with the zlib doing the compressing, so check-generated only
+// compares the SVG, CSS and HTML files byte for byte.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { before, describe, it } from 'node:test';
-import { DIST_DIR, TOKENS_FILE, build, readSources } from '../src/assets.js';
+import {
+	DIST_DIR,
+	OUTPUT_DIRS,
+	STREAM_DIST_DIR,
+	TOKENS_FILE,
+	build,
+	readSources
+} from '../src/assets.js';
 import { parseTokens, lookup } from '../src/tokens.js';
 import { decodePNG, icoImages } from './png-decode.js';
 
@@ -17,14 +24,15 @@ describe('dist', () => {
 
 	before(() => {
 		built = build(readSources(root));
-		const dist = join(root, DIST_DIR);
 		committed = new Map(
-			readdirSync(dist, { recursive: true, withFileTypes: true })
-				.filter((e) => e.isFile())
-				.map((e) => {
-					const path = join(e.parentPath, e.name);
-					return [relative(dist, path), readFileSync(path)];
-				})
+			OUTPUT_DIRS.flatMap((dir) =>
+				readdirSync(join(root, dir), { recursive: true, withFileTypes: true })
+					.filter((e) => e.isFile())
+					.map((e) => {
+						const path = join(e.parentPath, e.name);
+						return [relative(root, path), readFileSync(path)];
+					})
+			)
 		);
 	});
 
@@ -32,7 +40,7 @@ describe('dist', () => {
 		assert.deepEqual(
 			[...built.keys()].sort(),
 			[...committed.keys()].sort(),
-			'dist/ is out of date: run `mise run gen` and commit the result'
+			'generated files are out of date: run `mise run gen` and commit the result'
 		);
 	});
 
@@ -56,19 +64,23 @@ describe('dist', () => {
 			'discord-avatar.png',
 			'twitch-banner.png',
 			'twitch-player-banner.png',
-			'stream-holding.html',
-			'stream-soundtest.html',
 			'stream-logo.png',
 			'stream-logo-clear.png',
 			'tokens.css'
 		]) {
-			assert.ok(built.has(name), name);
+			assert.ok(built.has(`${DIST_DIR}/${name}`), name);
 		}
 	});
 
-	for (const page of ['stream-holding.html', 'stream-soundtest.html']) {
+	it('keeps the stream pages out of the npm package', () => {
+		for (const name of built.keys()) {
+			assert.ok(!name.startsWith(`${DIST_DIR}/`) || !name.endsWith('.html'), name);
+		}
+	});
+
+	for (const page of ['holding.html', 'soundtest.html']) {
 		it(`fills in every placeholder in ${page}`, () => {
-			const html = built.get(page).toString();
+			const html = built.get(`${STREAM_DIST_DIR}/${page}`).toString();
 			assert.doesNotMatch(html, /\{\{/);
 			assert.match(html, /base64,d09G/); // a woff2 file starts "wOF2"
 			assert.match(html, /<div class="wordmark"><svg /);
@@ -76,23 +88,26 @@ describe('dist', () => {
 	}
 
 	it('declares only web fonts it ships', () => {
-		const css = built.get('fonts.css').toString();
+		const css = built.get(`${DIST_DIR}/fonts.css`).toString();
 		const urls = [...css.matchAll(/url\('\.\/(.+?)'\)/g)].map((m) => m[1]);
 		assert.equal(urls.length, 5);
 		for (const url of urls) {
-			assert.ok(built.has(url), url);
+			assert.ok(built.has(`${DIST_DIR}/${url}`), url);
 		}
 	});
 
 	it('ships each font family with its licence', () => {
 		for (const file of ['sora']) {
-			assert.match(built.get(`fonts/${file}-OFL.txt`).toString(), /SIL Open Font License/);
+			assert.match(
+				built.get(`${DIST_DIR}/fonts/${file}-OFL.txt`).toString(),
+				/SIL Open Font License/
+			);
 		}
 	});
 
 	it('holds web fonts that match their sources', () => {
 		for (const [name, want] of built) {
-			if (name.startsWith('fonts/')) {
+			if (name.startsWith(`${DIST_DIR}/fonts/`)) {
 				assert.ok(want.equals(committed.get(name)), name);
 			}
 		}
