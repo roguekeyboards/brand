@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>Mic noise suppression</title>
+		<!-- Generated from stream/pages/nr-dock.html by `mise run gen`. Do not edit. -->
+		<!--
+  OBS Custom Browser Dock: shows whether the mic's noise suppression filter is on, and toggles it on click.
+  Talks to OBS's own WebSocket server (Tools → WebSocket Server Settings → Enable WebSocket server).
+
+  Clicking presses the hotkey stream/obs/noise-suppression-toggle.lua registers, so the script stays the one
+  thing that toggles the filter, and its indicator source follows. The dock shows the filter's state however
+  it changes: the macropad key, the script, the Filters window or the dock.
+
+  Add it in OBS → Docks → Custom Browser Docks, with this file's file:// URL and these options:
+    ?password=...           the WebSocket server's password; leave it out if authentication is off
+    &port=4455              the WebSocket server's port, 4455 if left out
+    &source=Mic             the mic source, "Mic" if left out; the dock also shows whether it's muted
+    &filter=...             the filter on it, "Noise Suppression" if left out
+    &hotkey=...             the script's hotkey name, "rogue.toggle_noise_suppression" if left out
+-->
+		<style>
+			@font-face { font-family: 'Sora'; font-weight: 300; src: url(data:font/woff2;base64,{{FONT_300}}) format('woff2'); }
+			@font-face { font-family: 'Sora'; font-weight: 400; src: url(data:font/woff2;base64,{{FONT_400}}) format('woff2'); }
+			:root { --navy: {{NAVY}}; --white: {{WHITE}}; --amber: {{AMBER}}; --mist: {{MIST}}; }
+			html, body { margin: 0; height: 100%; background: var(--navy); overflow: hidden; }
+			/* The whole dock is the button. Sized from the dock, so it reads at whatever size it's dragged to. */
+			button { all: unset; box-sizing: border-box; position: absolute; inset: 0; display: grid; place-content: center;
+			  justify-items: center; gap: 0.35em; padding: 0.5em; cursor: pointer; text-align: center;
+			  font: 300 clamp(10px, min(5vw, 11vh), 28px)/1.2 'Sora', sans-serif; color: var(--mist);
+			  background: var(--navy); border: 2px solid transparent; transition: background 0.15s ease, color 0.15s ease; }
+			button:focus-visible { outline: 2px solid var(--amber); outline-offset: -6px; }
+			.state { font: 400 3em/1 'Sora', sans-serif; letter-spacing: -0.02em; white-space: nowrap; }
+			.note { min-height: 1.2em; }
+			.note b { font-weight: 400; color: var(--white); }
+
+			/* On: the normal state, quiet. */
+			[data-nr='on'] { color: var(--mist); }
+			[data-nr='on'] .state { color: var(--white); }
+			/* Off: amber all over, so it can't be missed during a sound test, or after one. */
+			[data-nr='off'] { background: var(--amber); color: var(--navy); }
+			[data-nr='off'] .note b { color: var(--navy); }
+			/* No link to OBS, or no filter: dashed and dim, so it's never mistaken for off. */
+			[data-nr='unknown'] { border: 2px dashed var(--mist); }
+			[data-nr='unknown'] .state { color: var(--mist); }
+			[aria-busy='true'] { cursor: progress; }
+		</style>
+	</head>
+	<body>
+		<button type="button" data-nr="unknown" aria-live="polite">
+			<span class="state">NR</span>
+			<span class="note">connecting…</span>
+		</button>
+		<script>
+			const params = new URLSearchParams(location.search);
+			const PASSWORD = params.get('password') ?? '';
+			const PORT = params.get('port') || '4455';
+			const SOURCE = params.get('source') || 'Mic';
+			const FILTER = params.get('filter') || 'Noise Suppression';
+			const HOTKEY = params.get('hotkey') || 'rogue.toggle_noise_suppression';
+
+			// obs-websocket v5: https://github.com/obsproject/obs-websocket/blob/master/docs/generated/protocol.md
+			const OP = { HELLO: 0, IDENTIFY: 1, IDENTIFIED: 2, EVENT: 5, REQUEST: 6, RESPONSE: 7 };
+			const EVENTS = 1 | 8 | 32; // General (ExitStarted), Inputs (mute) and Filters
+			const NOT_FOUND = 600;
+			const CLOSED = {
+				4009: 'wrong WebSocket password: check the dock URL',
+				4010: 'OBS WebSocket is too old'
+			};
+
+			const button = document.querySelector('button');
+			const state = document.querySelector('.state');
+			const note = document.querySelector('.note');
+
+			// What the dock shows: nr is true, false, or null when unknown; muted likewise. message, if set,
+			// replaces the usual line under the state.
+			const view = { nr: null, muted: null, message: 'connecting…' };
+			function render() {
+				button.dataset.nr = view.nr === null ? 'unknown' : view.nr ? 'on' : 'off';
+				state.textContent = view.nr === null ? 'NR' : view.nr ? 'NR ON' : 'NR OFF';
+				note.replaceChildren();
+				if (view.message) {
+					note.textContent = view.message;
+				} else if (view.muted !== null) {
+					const b = document.createElement('b');
+					b.textContent = view.muted ? 'muted' : 'live';
+					note.append('mic ', b);
+				}
+				button.title =
+					view.nr === null ? '' : `Click to turn noise suppression ${view.nr ? 'off' : 'on'}`;
+			}
+			function show(changes) {
+				Object.assign(view, changes);
+				render();
+			}
+
+			async function sha256(text) {
+				const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+				return btoa(String.fromCharCode(...new Uint8Array(hash)));
+			}
+
+			let ws = null;
+			let retryTimer = null;
+			let retryDelay = 1000;
+			let fatal = false; // a close that retrying won't fix, like a wrong password
+			let nextId = 1;
+			const pending = new Map();
+
+			function request(requestType, requestData = {}) {
+				return new Promise((resolve, reject) => {
+					if (ws?.readyState !== WebSocket.OPEN) return reject(new Error('not connected'));
+					const requestId = String(nextId++);
+					const timer = setTimeout(() => {
+						pending.delete(requestId);
+						reject(new Error(`${requestType} timed out`));
+					}, 5000);
+					pending.set(requestId, { resolve, reject, timer });
+					ws.send(JSON.stringify({ op: OP.REQUEST, d: { requestType, requestId, requestData } }));
+				});
+			}
+
+			function connect() {
+				clearTimeout(retryTimer);
+				retryTimer = null;
+				if (ws) return;
+				if (!crypto.subtle) {
+					return show({ nr: null, message: 'open the dock from a file:// URL' });
+				}
+				ws = new WebSocket(`ws://127.0.0.1:${PORT}`, 'obswebsocket.json');
+				ws.onmessage = (e) => receive(JSON.parse(e.data)).catch((err) => console.error(err));
+				ws.onclose = (e) => {
+					ws = null;
+					for (const { reject, timer } of pending.values()) {
+						clearTimeout(timer);
+						reject(new Error('disconnected'));
+					}
+					pending.clear();
+					fatal = e.code in CLOSED;
+					show({ nr: null, muted: null, message: CLOSED[e.code] ?? 'OBS not connected' });
+					if (!fatal) {
+						retryTimer = setTimeout(connect, retryDelay);
+						retryDelay = Math.min(retryDelay * 2, 5000);
+					}
+				};
+			}
+
+			async function receive({ op, d }) {
+				switch (op) {
+					case OP.HELLO: {
+						const identify = { rpcVersion: 1, eventSubscriptions: EVENTS };
+						if (d.authentication) {
+							const { salt, challenge } = d.authentication;
+							identify.authentication = await sha256((await sha256(PASSWORD + salt)) + challenge);
+						}
+						ws.send(JSON.stringify({ op: OP.IDENTIFY, d: identify }));
+						break;
+					}
+					case OP.IDENTIFIED:
+						retryDelay = 1000;
+						refresh();
+						break;
+					case OP.RESPONSE: {
+						const call = pending.get(d.requestId);
+						if (!call) break;
+						pending.delete(d.requestId);
+						clearTimeout(call.timer);
+						const { result, code, comment } = d.requestStatus;
+						if (result) call.resolve(d.responseData ?? {});
+						else call.reject(Object.assign(new Error(comment), { code }));
+						break;
+					}
+					case OP.EVENT:
+						event(d.eventType, d.eventData);
+						break;
+				}
+			}
+
+			function event(type, data) {
+				switch (type) {
+					case 'SourceFilterEnableStateChanged':
+						if (data.sourceName === SOURCE && data.filterName === FILTER) {
+							changes++;
+							show({ nr: data.filterEnabled, message: '' });
+						}
+						break;
+					case 'InputMuteStateChanged':
+						if (data.inputName === SOURCE) show({ muted: data.inputMuted });
+						break;
+					// The mic or its filter was added, removed or renamed: read both again.
+					case 'SourceFilterCreated':
+					case 'SourceFilterRemoved':
+					case 'SourceFilterNameChanged':
+					case 'InputCreated':
+					case 'InputRemoved':
+					case 'InputNameChanged':
+						refresh();
+						break;
+					case 'ExitStarted':
+						ws?.close();
+						break;
+				}
+			}
+
+			// Reads the filter's and the mic's current state.
+			async function refresh() {
+				const [filter, mute] = await Promise.allSettled([
+					request('GetSourceFilter', { sourceName: SOURCE, filterName: FILTER }),
+					request('GetInputMute', { inputName: SOURCE })
+				]);
+				const muted = mute.status === 'fulfilled' ? mute.value.inputMuted : null;
+				if (filter.status === 'fulfilled') {
+					show({ nr: filter.value.filterEnabled, muted, message: '' });
+				} else if (filter.reason.code === NOT_FOUND) {
+					show({ nr: null, muted, message: `no "${FILTER}" filter on "${SOURCE}"` });
+				} else {
+					console.error(filter.reason);
+				}
+			}
+
+			// Presses the script's hotkey, then waits for the filter's change event to update the dock. If it
+			// doesn't come, says so rather than guessing.
+			let busy = false;
+			let changes = 0; // the filter's change events so far, so toggle can tell one arrived
+			async function toggle() {
+				if (!ws) {
+					fatal = false;
+					retryDelay = 1000;
+					show({ message: 'connecting…' });
+					return connect();
+				}
+				if (busy || view.nr === null) return;
+				busy = true;
+				button.setAttribute('aria-busy', 'true');
+				const before = changes;
+				try {
+					await request('TriggerHotkeyByName', { hotkeyName: HOTKEY });
+					await new Promise((r) => setTimeout(r, 1500));
+					if (changes === before && ws) {
+						show({ message: 'no change: check the script log' });
+						setTimeout(() => show({ message: '' }), 4000);
+					}
+				} catch (err) {
+					const missing = err.code === NOT_FOUND;
+					show({ message: missing ? 'hotkey not found: load the script' : err.message });
+					setTimeout(() => show({ message: ws ? '' : view.message }), 4000);
+				} finally {
+					busy = false;
+					button.removeAttribute('aria-busy');
+				}
+			}
+			button.addEventListener('click', toggle);
+
+			render();
+			connect();
+		</script>
+	</body>
+</html>

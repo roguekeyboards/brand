@@ -4,12 +4,13 @@ Everything for the Twitch stream: the OBS pages, the OBS script, the StreamEleme
 
 - [`streamelements/`](streamelements/README.md): the branded chat and alert widgets.
 - [`obs/noise-suppression-toggle.lua`](obs/noise-suppression-toggle.lua): an OBS script that adds a hotkey to turn the mic's noise suppression on and off, for keyboard sound tests. Install steps are at the top of the file.
-- [`pages/`](pages/): the OBS Browser Source pages. `mise run gen` fills in their fonts, colours and wordmark and writes them to [`dist/`](dist/), so each works as a lone file. Point OBS at `stream/dist/`, never `stream/pages/`.
+- [`pages/`](pages/): the OBS pages: Browser Sources and a dock. `mise run gen` fills in their fonts, colours and wordmark and writes them to [`dist/`](dist/), so each works as a lone file. Point OBS at `stream/dist/`, never `stream/pages/`.
 
   | Page             | Use                                                                                                                                                                     |
   | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
   | `holding.html`   | Animated starting soon and be right back screens. `?screen=brb` picks be right back; see the comment at the top                                                         |
   | `soundtest.html` | The intro in front of a keyboard sound test: the wordmark, then the build's parts from `soundtest/build.json`. Can switch OBS to the sound test scene itself; see below |
+  | `nr-dock.html`   | A Custom Browser Dock showing whether the mic's noise suppression is on, and whether the mic is muted. Click it to toggle noise suppression; see below                  |
 
 - [`soundtest/`](soundtest/): `build.example.json`, the template for the sound test intro's `build.json`.
 - The stream logo (`stream-logo*.svg` and `.png`) is brand artwork, so it's in the package's [`dist/`](../dist/).
@@ -49,6 +50,14 @@ Everything for the Twitch stream: the OBS pages, the OBS script, the StreamEleme
 - The StreamElements overlay is one browser source, "Overlay", in every camera scene.
 
 **Mic:** one source, "Mic" (the AT3250 through the Scarlett Solo), set to Mono with audio monitoring off. It has a Noise Suppression filter (RNNoise), which a macropad key turns off for sound tests through the script above.
+
+**Noise suppression dock:** `stream/dist/nr-dock.html`, docked beside Scene Transitions, Stats and Controls. It shows **NR ON** on navy, **NR OFF** on amber, and a dashed outline when it can't reach OBS, so a broken link never looks like off. It talks to OBS's WebSocket server, and clicking it presses the script's hotkey, so the script still does the toggling. To set it up:
+
+1. OBS → Tools → WebSocket Server Settings: tick **Enable WebSocket server**. Note the port (4455) and click **Show Connect Info** for the password.
+2. OBS → Docks → Custom Browser Docks: name it "Noise suppression" and give it the URL `file:///Users/jay/Development/roguekeyboards/brand/stream/dist/nr-dock.html?password=…`, with the password URL-encoded. The URL stays in OBS's own settings on this Mac. The other options (port, source, filter, hotkey) are at the top of the page.
+3. Drag the dock into place.
+
+The noise suppression script must be loaded for clicking to work. Without it the dock still shows the state, and says "hotkey not found" when clicked.
 
 **Mac:** "Prevent automatic sleeping on power adapter when the display is off" is on.
 

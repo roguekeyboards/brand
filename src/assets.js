@@ -33,8 +33,8 @@ export const DIST_DIR = 'dist';
 export const STREAM_DIST_DIR = 'stream/dist';
 /** The folders gen.js owns, each emptied and rewritten on every run. */
 export const OUTPUT_DIRS = [DIST_DIR, STREAM_DIST_DIR];
-export const HOLDING_TEMPLATE = 'stream/pages/holding.html';
-export const SOUNDTEST_TEMPLATE = 'stream/pages/soundtest.html';
+/** The OBS page templates: every .html file here is filled in and written to STREAM_DIST_DIR. */
+export const STREAM_PAGES_DIR = 'stream/pages';
 const WEB_FONTS_DIR = 'fonts/web';
 
 // The web fonts dist/fonts.css declares, with the weights each page can use.
@@ -43,10 +43,14 @@ const WEB_FONTS = [{ family: 'Sora', file: 'sora', weights: [200, 300, 400, 500,
 /** Reads what build needs from the repo at root. */
 export function readSources(root) {
 	const webFonts = join(root, WEB_FONTS_DIR);
+	const pages = join(root, STREAM_PAGES_DIR);
 	return {
 		tokensJSON: readFileSync(join(root, TOKENS_FILE), 'utf8'),
-		holdingTemplate: readFileSync(join(root, HOLDING_TEMPLATE), 'utf8'),
-		soundtestTemplate: readFileSync(join(root, SOUNDTEST_TEMPLATE), 'utf8'),
+		pageTemplates: new Map(
+			readdirSync(pages)
+				.filter((n) => n.endsWith('.html'))
+				.map((n) => [n, readFileSync(join(pages, n), 'utf8')])
+		),
 		fontData: Object.fromEntries(
 			Object.entries(FONT_FILES).map(([key, file]) => [key, readFileSync(join(root, file))])
 		),
@@ -55,7 +59,7 @@ export function readSources(root) {
 }
 
 /** Renders every asset. Returns a Map of repo-relative path (under one of OUTPUT_DIRS) to Buffer. */
-export function build({ tokensJSON, holdingTemplate, soundtestTemplate, fontData, webFonts }) {
+export function build({ tokensJSON, pageTemplates, fontData, webFonts }) {
 	const tokens = parseTokens(tokensJSON);
 	const c = coloursFrom(tokens.logo);
 	const fonts = Object.fromEntries(
@@ -126,10 +130,12 @@ export function build({ tokensJSON, holdingTemplate, soundtestTemplate, fontData
 	}
 
 	const wordmarkSVG = svg(scenes.wordmarkOnDark);
-	const pages = new Map([
-		['holding.html', streamPage(HOLDING_TEMPLATE, holdingTemplate, c, wordmarkSVG, webFonts)],
-		['soundtest.html', streamPage(SOUNDTEST_TEMPLATE, soundtestTemplate, c, wordmarkSVG, webFonts)]
-	]);
+	const pages = new Map(
+		[...pageTemplates].map(([name, template]) => [
+			name,
+			streamPage(`${STREAM_PAGES_DIR}/${name}`, template, c, wordmarkSVG, webFonts)
+		])
+	);
 
 	return new Map([
 		...[...files].map(([name, data]) => [`${DIST_DIR}/${name}`, data]),
@@ -137,8 +143,8 @@ export function build({ tokensJSON, holdingTemplate, soundtestTemplate, fontData
 	]);
 }
 
-// Fills in an OBS Browser Source page: the holding screens or the sound test intro. Each has to work
-// as a lone file, so the fonts and the wordmark go inside it.
+// Fills in an OBS page: the holding screens, the sound test intro or the noise suppression dock. Each
+// has to work as a lone file, so the fonts and the wordmark go inside it.
 function streamPage(path, template, c, wordmarkSVG, webFonts) {
 	const font = (weight) => webFonts.get(`sora-latin-${weight}.woff2`).toString('base64');
 	const values = {
