@@ -78,11 +78,23 @@ describe('dist', () => {
 		}
 	});
 
-	for (const page of ['holding.html', 'soundtest.html']) {
+	it('holds the OBS pages', () => {
+		for (const page of ['holding.html', 'soundtest.html', 'nr-dock.html']) {
+			assert.ok(built.has(`${STREAM_DIST_DIR}/${page}`), page);
+		}
+	});
+
+	for (const page of ['holding.html', 'soundtest.html', 'nr-dock.html']) {
 		it(`fills in every placeholder in ${page}`, () => {
 			const html = built.get(`${STREAM_DIST_DIR}/${page}`).toString();
 			assert.doesNotMatch(html, /\{\{/);
 			assert.match(html, /base64,d09G/); // a woff2 file starts "wOF2"
+		});
+	}
+
+	for (const page of ['holding.html', 'soundtest.html']) {
+		it(`puts the wordmark in ${page}`, () => {
+			const html = built.get(`${STREAM_DIST_DIR}/${page}`).toString();
 			assert.match(html, /<div class="wordmark"><svg /);
 		});
 	}
