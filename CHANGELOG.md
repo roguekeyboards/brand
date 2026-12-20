@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.0](https://github.com/roguekeyboards/brand/compare/v0.3.0...v0.4.0) (2026-12-20)
+
+
+### Features
+
+* add an OBS dock for mic noise suppression ([#61](https://github.com/roguekeyboards/brand/issues/61)) ([4ebfab9](https://github.com/roguekeyboards/brand/commit/4ebfab96e159c82a4d9a4055fd1a5d75bc1a27f4))
+
+
+### Bug Fixes
+
+* move the stream setup into stream/ ([#59](https://github.com/roguekeyboards/brand/issues/59)) ([5c63a4f](https://github.com/roguekeyboards/brand/commit/5c63a4fb934822df5c8fb9a3e21488cb186e0ae7))
+
 ## [0.3.0](https://github.com/roguekeyboards/brand/compare/v0.2.0...v0.3.0) (2026-12-07)
 
 
