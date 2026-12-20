@@ -202,7 +202,10 @@
 			}
 
 			// Reads the filter's and the mic's current state.
+			// Anything else going wrong (a timeout while OBS is busy loading, say) leaves the dock unknown, and
+			// tries again while the connection it asked on is still up.
 			async function refresh() {
+				const socket = ws;
 				const [filter, mute] = await Promise.allSettled([
 					request('GetSourceFilter', { sourceName: SOURCE, filterName: FILTER }),
 					request('GetInputMute', { inputName: SOURCE })
@@ -212,9 +215,17 @@
 					show({ nr: filter.value.filterEnabled, muted, message: '' });
 				} else if (filter.reason.code === NOT_FOUND) {
 					show({ nr: null, muted, message: `no "${FILTER}" filter on "${SOURCE}"` });
-				} else {
+				} else if (ws === socket && ws?.readyState === WebSocket.OPEN) {
 					console.error(filter.reason);
+					show({ nr: null, muted, message: "can't read the filter: retrying" });
+					setTimeout(() => ws === socket && refresh(), 2000);
 				}
+			}
+
+			// Shows a message for a few seconds, unless something else has replaced it by then.
+			function flash(message) {
+				show({ message });
+				setTimeout(() => view.message === message && show({ message: '' }), 4000);
 			}
 
 			// Presses the script's hotkey, then waits for the filter's change event to update the dock. If it
@@ -235,14 +246,10 @@
 				try {
 					await request('TriggerHotkeyByName', { hotkeyName: HOTKEY });
 					await new Promise((r) => setTimeout(r, 1500));
-					if (changes === before && ws) {
-						show({ message: 'no change: check the script log' });
-						setTimeout(() => show({ message: '' }), 4000);
-					}
+					if (changes === before && ws) flash('no change: check the script log');
 				} catch (err) {
-					const missing = err.code === NOT_FOUND;
-					show({ message: missing ? 'hotkey not found: load the script' : err.message });
-					setTimeout(() => show({ message: ws ? '' : view.message }), 4000);
+					// A dropped connection has already said so; anything else gets its own message.
+					if (ws) flash(err.code === NOT_FOUND ? 'hotkey not found: load the script' : err.message);
 				} finally {
 					busy = false;
 					button.removeAttribute('aria-busy');
