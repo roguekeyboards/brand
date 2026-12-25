@@ -40,6 +40,8 @@ Mist is too faint on white and slate too faint on navy, so "keyboards" switches 
 | `discord-avatar.png` / `.svg` (1024)                                        | Discord server or application icon. Discord crops it to a circle; the ring fits.                                                    |
 | `twitch-banner.png` / `.svg` (1200×480)                                     | Twitch profile banner                                                                                                               |
 | `twitch-player-banner.png` / `.svg` (1920×1080)                             | Twitch video player banner, shown while offline                                                                                     |
+| `atlassian-header.png` / `.svg` (3200×400)                                  | Atlassian profile header. Atlassian crops it to a wide strip; the wordmark fits.                                                    |
+| `trello-background.png` (1920×1080)                                         | Trello board background, plain navy                                                                                                 |
 | `stream-logo.png` / `.svg` (128), `stream-logo-clear.png` / `.svg`          | The mark for an OBS image source over the live picture: on a rounded navy tile, or on transparent. Same mark size and place in both |
 | `fonts.css`                                                                 | `@font-face` rules for Sora (200-600), latin subset                                                                                 |
 | `fonts/*.woff2`, `fonts/sora-OFL.txt`                                       | The fonts `fonts.css` loads and their license. Keep the license with the fonts.                                                     |
@@ -87,6 +89,8 @@ These don't update themselves:
 - [ ] Discord icon: `discord-avatar.png`
 - [ ] Twitch profile banner: `twitch-banner.png`
 - [ ] Twitch video player banner: `twitch-player-banner.png`
+- [ ] Atlassian profile header: `atlassian-header.png`
+- [ ] Trello board backgrounds, if navy changes: `trello-background.png`
 - [ ] OBS scenes using `stream-logo*`, if they point at a copy
 - [ ] `docs/brand-sheet.pdf`
 

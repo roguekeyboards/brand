@@ -18,7 +18,7 @@ import {
 } from './logo.js';
 import { encodePNG, ico } from './png.js';
 import { render } from './raster.js';
-import { svg } from './scene.js';
+import { rect, svg } from './scene.js';
 import { LOGO, streamLogo } from './stream.js';
 import { parseTokens } from './tokens.js';
 
@@ -69,6 +69,12 @@ export function build({ tokensJSON, pageTemplates, fontData, webFonts }) {
 	const discord = tile(c, ICON_FRAC, 'Rogue Keyboards Discord avatar');
 	const twitch = banner(fonts, c, 1200, 480, 520, 'Rogue Keyboards Twitch profile banner');
 	const player = banner(fonts, c, 1920, 1080, 760, 'Rogue Keyboards Twitch video player banner');
+	// Atlassian fills a wide, short strip with this and crops the overflow; the shape varies with the page
+	// width, so the wordmark leaves room above and below.
+	const atlassian = banner(fonts, c, 3200, 400, 600, 'Rogue Keyboards Atlassian profile header');
+	// Plain navy: Trello crops a board's background to the window and covers it with lists, so a logo gets
+	// cut off or hidden.
+	const trello = { w: 1920, h: 1080, items: [{ fill: c.navy, shape: rect(0, 0, 1920, 1080) }] };
 	const stream = {
 		logo: streamLogo(c, true, 'Rogue Keyboards'),
 		logoClear: streamLogo(c, false, 'Rogue Keyboards')
@@ -91,6 +97,7 @@ export function build({ tokensJSON, pageTemplates, fontData, webFonts }) {
 		'discord-avatar.svg': discord,
 		'twitch-banner.svg': twitch,
 		'twitch-player-banner.svg': player,
+		'atlassian-header.svg': atlassian,
 		'stream-logo.svg': stream.logo,
 		'stream-logo-clear.svg': stream.logoClear
 	};
@@ -111,6 +118,8 @@ export function build({ tokensJSON, pageTemplates, fontData, webFonts }) {
 		['discord-avatar.png', discord, 1024],
 		['twitch-banner.png', twitch, 1200],
 		['twitch-player-banner.png', player, 1920],
+		['atlassian-header.png', atlassian, 3200],
+		['trello-background.png', trello, 1920],
 		['stream-logo.png', stream.logo, LOGO.size],
 		['stream-logo-clear.png', stream.logoClear, LOGO.size]
 	];
