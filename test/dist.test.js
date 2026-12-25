@@ -64,6 +64,7 @@ describe('dist', () => {
 			'discord-avatar.png',
 			'twitch-banner.png',
 			'twitch-player-banner.png',
+			'atlassian-header.png',
 			'stream-logo.png',
 			'stream-logo-clear.png',
 			'tokens.css'
