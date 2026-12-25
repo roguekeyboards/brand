@@ -9,9 +9,11 @@ import {
 	MARK_H,
 	MARK_W,
 	TILE_SIZE,
+	backdrop,
 	banner,
 	coloursFrom,
 	mark,
+	onDark,
 	tile,
 	wordmark
 } from '../src/logo.js';
@@ -293,6 +295,14 @@ describe('logo', () => {
 		close(b.maxX - b.minX, 520, 'width');
 		close((b.minX + b.maxX) / 2, 600, 'x centre');
 		close((b.minY + b.maxY) / 2, 240, 'y centre');
+	});
+
+	it('puts the wordmark at the bottom right of a backdrop', () => {
+		const scene = backdrop(fonts, onDark(colours), colours.navy, 2560, 1440, 440, 180, 'x');
+		const b = bounds(scene.items.slice(1));
+		close(b.maxX - b.minX, 440, 'width');
+		close(b.maxX, 2560 - 180, 'right');
+		close(b.maxY, 1440 - 180, 'bottom');
 	});
 });
 

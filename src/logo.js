@@ -210,3 +210,18 @@ export function banner(fonts, c, w, h, width, label) {
 		]
 	};
 }
+
+/** The wordmark in palette p on a w by h background, width px wide, margin px from the bottom right. */
+export function backdrop(fonts, p, fill, w, h, width, margin, label) {
+	const art = wordmark(fonts, p);
+	const s = width / art.w;
+	return {
+		w,
+		h,
+		label,
+		items: [
+			{ fill, shape: rect(0, 0, w, h) },
+			...place(art.items, s, w - margin - width, h - margin - art.h * s)
+		]
+	};
+}

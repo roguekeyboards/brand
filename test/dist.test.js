@@ -65,6 +65,8 @@ describe('dist', () => {
 			'twitch-banner.png',
 			'twitch-player-banner.png',
 			'atlassian-header.png',
+			'trello-background.png',
+			'trello-background-test.png',
 			'stream-logo.png',
 			'stream-logo-clear.png',
 			'tokens.css'
