@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/roguekeyboards/brand/compare/v0.4.0...v0.5.0) (2026-12-25)
+
+
+### Features
+
+* add an Atlassian header and Trello background ([#67](https://github.com/roguekeyboards/brand/issues/67)) ([b398d90](https://github.com/roguekeyboards/brand/commit/b398d9038af72310cd217f50e108bde84f4d6315))
+
 ## [0.4.0](https://github.com/roguekeyboards/brand/compare/v0.3.0...v0.4.0) (2026-12-20)
 
 
