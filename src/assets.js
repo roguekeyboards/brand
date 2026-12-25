@@ -6,7 +6,6 @@ import { join } from 'node:path';
 import { loadFont } from './font.js';
 import {
 	ICON_FRAC,
-	backdrop,
 	banner,
 	coloursFrom,
 	favicon16,
@@ -19,7 +18,7 @@ import {
 } from './logo.js';
 import { encodePNG, ico } from './png.js';
 import { render } from './raster.js';
-import { svg } from './scene.js';
+import { rect, svg } from './scene.js';
 import { LOGO, streamLogo } from './stream.js';
 import { parseTokens } from './tokens.js';
 
@@ -73,11 +72,9 @@ export function build({ tokensJSON, pageTemplates, fontData, webFonts }) {
 	// Atlassian fills a wide, short strip with this and crops the overflow; the shape varies with the page
 	// width, so the wordmark leaves room above and below.
 	const atlassian = banner(fonts, c, 3200, 400, 600, 'Rogue Keyboards Atlassian profile header');
-	// Trello's lists fill the board from the top left, so the wordmark sits bottom right. The test board is
-	// light so it can't be mistaken for the real one.
-	const trello = (p, fill, label) => backdrop(fonts, p, fill, 2560, 1440, 440, 180, label);
-	const trelloBoard = trello(onDark(c), c.navy, 'Rogue Keyboards Trello background');
-	const trelloTest = trello(onLight(c), c.light, 'Rogue Keyboards Trello test background');
+	// Plain navy: Trello crops a board's background to the window and covers it with lists, so a logo gets
+	// cut off or hidden.
+	const trello = { w: 1920, h: 1080, items: [{ fill: c.navy, shape: rect(0, 0, 1920, 1080) }] };
 	const stream = {
 		logo: streamLogo(c, true, 'Rogue Keyboards'),
 		logoClear: streamLogo(c, false, 'Rogue Keyboards')
@@ -101,8 +98,6 @@ export function build({ tokensJSON, pageTemplates, fontData, webFonts }) {
 		'twitch-banner.svg': twitch,
 		'twitch-player-banner.svg': player,
 		'atlassian-header.svg': atlassian,
-		'trello-background.svg': trelloBoard,
-		'trello-background-test.svg': trelloTest,
 		'stream-logo.svg': stream.logo,
 		'stream-logo-clear.svg': stream.logoClear
 	};
@@ -124,8 +119,7 @@ export function build({ tokensJSON, pageTemplates, fontData, webFonts }) {
 		['twitch-banner.png', twitch, 1200],
 		['twitch-player-banner.png', player, 1920],
 		['atlassian-header.png', atlassian, 3200],
-		['trello-background.png', trelloBoard, 2560],
-		['trello-background-test.png', trelloTest, 2560],
+		['trello-background.png', trello, 1920],
 		['stream-logo.png', stream.logo, LOGO.size],
 		['stream-logo-clear.png', stream.logoClear, LOGO.size]
 	];
