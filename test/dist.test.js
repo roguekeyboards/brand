@@ -62,6 +62,7 @@ describe('dist', () => {
 			'wordmark-on-dark.png',
 			'wordmark-on-light.png',
 			'discord-avatar.png',
+			'discord-avatar-beta.png',
 			'twitch-banner.png',
 			'twitch-player-banner.png',
 			'atlassian-header.png',

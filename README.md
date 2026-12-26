@@ -38,6 +38,7 @@ Mist is too faint on white and slate too faint on navy, so "keyboards" switches 
 | `apple-touch-icon.png` (180)                                                | iOS home screen                                                                                                                     |
 | `icon-192.png`, `icon-512.png`                                              | Web app manifest                                                                                                                    |
 | `discord-avatar.png` / `.svg` (1024)                                        | Discord server or application icon. Discord crops it to a circle; the ring fits.                                                    |
+| `discord-avatar-beta.png` / `.svg` (1024)                                   | Beta Discord application icon: the same with a blue "BETA" banner                                                                   |
 | `twitch-banner.png` / `.svg` (1200×480)                                     | Twitch profile banner                                                                                                               |
 | `twitch-player-banner.png` / `.svg` (1920×1080)                             | Twitch video player banner, shown while offline                                                                                     |
 | `atlassian-header.png` / `.svg` (3200×400)                                  | Atlassian profile header. Atlassian crops it to a wide strip; the wordmark fits.                                                    |
@@ -86,7 +87,11 @@ import favicon from '@roguekeyboards/brand/favicon.svg';
 
 These don't update themselves:
 
-- [ ] Discord icon: `discord-avatar.png`
+- [ ] Discord server icon: `discord-avatar.png`
+- [ ] Discord production application (Rogue Requests) icon: `discord-avatar.png`
+- [ ] Discord production alert webhook avatar: `discord-avatar.png`
+- [ ] Discord beta application (Rogue Requests Beta) icon: `discord-avatar-beta.png`
+- [ ] Discord beta alert webhook avatar: `discord-avatar-beta.png`
 - [ ] Twitch profile banner: `twitch-banner.png`
 - [ ] Twitch video player banner: `twitch-player-banner.png`
 - [ ] Atlassian profile header: `atlassian-header.png`
@@ -96,7 +101,7 @@ These don't update themselves:
 
 ## Fonts
 
-`fonts/Sora-*.ttf` are static, latin-subset instances of Sora from [Fontsource](https://fontsource.org/fonts/sora), which the generator reads to outline the wordmark. `fonts/web/` holds the same family as woff2 for `fonts.css`.
+`fonts/Sora-*.ttf` are static, latin-subset instances of Sora from [Fontsource](https://fontsource.org/fonts/sora), which the generator reads to outline the wordmark and the beta avatar's banner. `fonts/web/` holds the same family as woff2 for `fonts.css`.
 
 ## License
 

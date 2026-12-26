@@ -7,6 +7,7 @@ import { loadFont } from './font.js';
 import {
 	ICON_FRAC,
 	banner,
+	betaAvatar,
 	coloursFrom,
 	favicon16,
 	favicon32,
@@ -27,7 +28,8 @@ export const TOKENS_FILE = 'tokens.json';
 export const FONT_FILES = {
 	regular: 'fonts/Sora-Regular.ttf',
 	light: 'fonts/Sora-Light.ttf',
-	extraLight: 'fonts/Sora-ExtraLight.ttf'
+	extraLight: 'fonts/Sora-ExtraLight.ttf',
+	extraBold: 'fonts/Sora-ExtraBold.ttf'
 };
 export const DIST_DIR = 'dist';
 export const STREAM_DIST_DIR = 'stream/dist';
@@ -67,6 +69,7 @@ export function build({ tokensJSON, pageTemplates, fontData, webFonts }) {
 	);
 	const appIcon = tile(c, ICON_FRAC, 'Rogue Keyboards');
 	const discord = tile(c, ICON_FRAC, 'Rogue Keyboards Discord avatar');
+	const discordBeta = betaAvatar(fonts.extraBold, c);
 	const twitch = banner(fonts, c, 1200, 480, 520, 'Rogue Keyboards Twitch profile banner');
 	const player = banner(fonts, c, 1920, 1080, 760, 'Rogue Keyboards Twitch video player banner');
 	// Atlassian fills a wide, short strip with this and crops the overflow; the shape varies with the page
@@ -95,6 +98,7 @@ export function build({ tokensJSON, pageTemplates, fontData, webFonts }) {
 		'mark-on-light.svg': scenes.markOnLight,
 		'favicon.svg': favicon32(c),
 		'discord-avatar.svg': discord,
+		'discord-avatar-beta.svg': discordBeta,
 		'twitch-banner.svg': twitch,
 		'twitch-player-banner.svg': player,
 		'atlassian-header.svg': atlassian,
@@ -116,6 +120,7 @@ export function build({ tokensJSON, pageTemplates, fontData, webFonts }) {
 		['icon-192.png', appIcon, 192],
 		['icon-512.png', appIcon, 512],
 		['discord-avatar.png', discord, 1024],
+		['discord-avatar-beta.png', discordBeta, 1024],
 		['twitch-banner.png', twitch, 1200],
 		['twitch-player-banner.png', player, 1920],
 		['atlassian-header.png', atlassian, 3200],

@@ -65,9 +65,31 @@ export function ring(cx, cy, outer, inner) {
 	return [...circlePath(cx, cy, outer), ...circlePath(cx, cy, inner, true)];
 }
 
+/** A closed path through the given points. */
+export function polygon(...pts) {
+	const [first, ...rest] = pts;
+	return [
+		{ op: 'M', pts: [first] },
+		...rest.map((p) => ({ op: 'L', pts: [p] })),
+		{ op: 'Z', pts: [] }
+	];
+}
+
 /** Maps every point of the path through f. */
 export function transform(path, f) {
 	return path.map((c) => ({ op: c.op, pts: c.pts.map(f) }));
+}
+
+/**
+ * Returns a function that turns points around centre by the angle with the given sine and cosine,
+ * clockwise on screen.
+ */
+export function rotate([cx, cy], sin, cos) {
+	return ([x, y]) => {
+		const dx = x - cx;
+		const dy = y - cy;
+		return [cx + dx * cos - dy * sin, cy + dx * sin + dy * cos];
+	};
 }
 
 /** Scales the items by s around the origin, then moves them by (dx, dy). */
