@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/roguekeyboards/brand/compare/v0.5.0...v0.6.0) (2026-12-26)
+
+
+### Features
+
+* add a beta Discord avatar ([#70](https://github.com/roguekeyboards/brand/issues/70)) ([fb18f92](https://github.com/roguekeyboards/brand/commit/fb18f921d7a99ba98a1e885b002b8092b991bb45))
+
 ## [0.5.0](https://github.com/roguekeyboards/brand/compare/v0.4.0...v0.5.0) (2026-12-25)
 
 
