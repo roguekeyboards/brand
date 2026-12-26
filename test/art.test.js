@@ -10,6 +10,7 @@ import {
 	MARK_W,
 	TILE_SIZE,
 	banner,
+	betaAvatar,
 	coloursFrom,
 	mark,
 	tile,
@@ -17,7 +18,18 @@ import {
 } from '../src/logo.js';
 import { encodePNG, ico } from '../src/png.js';
 import { render } from '../src/raster.js';
-import { bounds, circle, circlePath, num, place, rect, ring, svg } from '../src/scene.js';
+import {
+	bounds,
+	circle,
+	circlePath,
+	num,
+	place,
+	polygon,
+	rect,
+	ring,
+	rotate,
+	svg
+} from '../src/scene.js';
 import { LOGO, streamLogo } from '../src/stream.js';
 import { decodePNG, icoImages } from './png-decode.js';
 
@@ -107,6 +119,25 @@ describe('place', () => {
 		assert.deepEqual(items[0].shape, rect(12, 22, 4, 4, 2));
 		assert.deepEqual(items[1].shape, circle(12, 22, 2));
 		assert.deepEqual(items[2].shape, [{ op: 'M', pts: [[12, 22]] }]);
+	});
+});
+
+describe('polygon', () => {
+	it('closes a path through its points', () => {
+		assert.deepEqual(polygon([0, 0], [2, 0], [1, 1]), [
+			{ op: 'M', pts: [[0, 0]] },
+			{ op: 'L', pts: [[2, 0]] },
+			{ op: 'L', pts: [[1, 1]] },
+			{ op: 'Z', pts: [] }
+		]);
+	});
+});
+
+describe('rotate', () => {
+	it('turns clockwise on screen around the centre', () => {
+		const [x, y] = rotate([1, 1], 1, 0)([2, 1]);
+		close(x, 1, 'x');
+		close(y, 2, 'y');
 	});
 });
 
@@ -218,7 +249,9 @@ describe('logo', () => {
 		amber: '#222222',
 		mist: '#333333',
 		slate: '#444444',
-		light: '#555555'
+		light: '#555555',
+		betaBanner: '#666666',
+		betaBannerText: '#777777'
 	};
 	const p = { ink: '#111111', accent: '#222222', keyboards: '#333333' };
 
@@ -287,6 +320,38 @@ describe('logo', () => {
 		});
 	});
 
+	describe('beta avatar', () => {
+		const plain = tile(colours, ICON_FRAC, 'x').items;
+		const { items } = betaAvatar(fonts.extraBold, colours);
+		const [band, text] = items.slice(plain.length);
+		const centre = TILE_SIZE / 2;
+		const points = (shape) => shape.flatMap((c) => c.pts);
+		// How far a point is from the centre, towards the lower right corner.
+		const depth = ([x, y]) => (x - centre + y - centre) / Math.SQRT2;
+		const bandTop = Math.min(...points(band.shape).map(depth));
+		const bandBottom = Math.max(...points(band.shape).map(depth));
+
+		it('adds the banner on top of the usual avatar', () => {
+			assert.deepEqual(items.slice(0, plain.length), plain);
+			assert.equal(items.length, plain.length + 2);
+			assert.equal(band.fill, colours.betaBanner);
+			assert.equal(text.fill, colours.betaBannerText);
+		});
+
+		it('keeps the banner clear of the dots', () => {
+			for (const { shape } of plain.filter((i) => i.shape.circle)) {
+				assert.ok(depth([shape.cx, shape.cy]) + shape.r < bandTop);
+			}
+		});
+
+		it("keeps the text inside the banner and Discord's circular crop", () => {
+			for (const p of points(text.shape)) {
+				assert.ok(depth(p) > bandTop && depth(p) < bandBottom, `${p} is off the banner`);
+				assert.ok(Math.hypot(p[0] - centre, p[1] - centre) < centre, `${p} is cropped`);
+			}
+		});
+	});
+
 	it('centres the wordmark on a banner', () => {
 		const scene = banner(fonts, colours, 1200, 480, 520, 'x');
 		const b = bounds(scene.items.slice(1));
@@ -303,7 +368,9 @@ describe('stream', () => {
 		amber: '#222222',
 		mist: '#333333',
 		slate: '#444444',
-		light: '#555555'
+		light: '#555555',
+		betaBanner: '#666666',
+		betaBannerText: '#777777'
 	};
 
 	it('centres the mark on the stream logo, the same with or without the tile', () => {

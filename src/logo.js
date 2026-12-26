@@ -1,6 +1,6 @@
 // Draws Rogue Keyboards' logo artwork as scenes (see scene.js).
 import { capHeight, layOut } from './font.js';
-import { bounds, circle, place, rect, ring } from './scene.js';
+import { bounds, circle, place, polygon, rect, ring, rotate, transform } from './scene.js';
 import { lookup } from './tokens.js';
 
 const COLOUR_NAMES = {
@@ -9,7 +9,9 @@ const COLOUR_NAMES = {
 	amber: 'amber',
 	mist: 'mist',
 	slate: 'slate',
-	light: 'light'
+	light: 'light',
+	betaBanner: 'beta-banner',
+	betaBannerText: 'beta-banner-text'
 };
 
 /** Reads the logo colours from tokens.json's logo palette. */
@@ -194,6 +196,37 @@ export function tile(c, frac, label) {
 			...markItems(onDark(c), at, at, s)
 		]
 	};
+}
+
+/**
+ * The Discord avatar with a diagonal "BETA" banner across the lower right, for the beta Discord
+ * application. The banner clears the mark's dots, its text sits inside Discord's circular crop, and
+ * it reads lower-left to upper-right.
+ */
+export function betaAvatar(font, c) {
+	const bandOffset = 305; // the banner centre line's distance from the centre, along the diagonal
+	const bandWidth = 200;
+	const size = 170;
+	const tracking = 0.06;
+	const reach = 2 * TILE_SIZE; // long enough to cross the whole tile
+
+	const scene = tile(c, ICON_FRAC, 'Rogue Keyboards beta Discord avatar');
+	const d = Math.SQRT2 / 2;
+	const q = [TILE_SIZE / 2 + bandOffset * d, TILE_SIZE / 2 + bandOffset * d];
+	const turn = rotate(q, -d, d); // -45 degrees: the banner runs up and to the right
+	const [left, right] = [q[0] - reach, q[0] + reach];
+	const [top, bottom] = [q[1] - bandWidth / 2, q[1] + bandWidth / 2];
+	const band = polygon([left, top], [right, top], [right, bottom], [left, bottom]);
+
+	const runs = [{ text: 'BETA', fill: c.betaBannerText }];
+	const { width } = layOut(font, runs, size, tracking, 0, 0);
+	const baseline = q[1] + capHeight(font, size) / 2;
+	const text = layOut(font, runs, size, tracking, q[0] - width / 2, baseline);
+
+	for (const { fill, shape } of [{ fill: c.betaBanner, shape: band }, ...text.items]) {
+		scene.items.push({ fill, shape: transform(shape, turn) });
+	}
+	return scene;
 }
 
 /** The on-dark wordmark centred on a w by h navy banner, scaled to width px wide. */
